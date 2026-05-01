@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise de Movimento — Tirolesa</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F4F0;
+  --bg2: #ECEAE4;
+  --bg3: #E2E0D8;
+  --border: #D4D1C7;
+  --border2: #C2BFB4;
+  --text: #1C1B18;
+  --text2: #6B6860;
+  --text3: #9B9890;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --blue-mid: #378ADD;
+  --green: #0F6E56;
+  --green-light: #E1F5EE;
+  --green-mid: #1D9E75;
+  --orange: #D85A30;
+  --yellow: #BA7517;
+  --yellow-light: #FAEEDA;
+  --red: #A32D2D;
+  --red-light: #FCEBEB;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* HEADER */
+.site-header {
+  background: var(--text);
+  color: white;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.site-logo { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+.site-logo span { color: var(--blue-mid); }
+.header-nav { display: flex; gap: 6px; }
+.hbtn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; padding: 5px 12px; border-radius: 99px;
+  border: 0.5px solid rgba(255,255,255,0.2);
+  background: transparent; cursor: pointer; color: rgba(255,255,255,0.7);
+  transition: all 0.15s;
+}
+.hbtn:hover { background: rgba(255,255,255,0.1); color: white; }
+.hbtn.active { background: white; color: var(--text); border-color: white; }
+
+/* LAYOUT */
+.container { max-width: 820px; margin: 0 auto; padding: 24px 20px 60px; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* CARDS */
+.card {
+  background: white;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 10px;
+}
+
+/* FORM FIELDS */
+.var-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 4px; }
+.var-group-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+.var-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11px; color: var(--text2); }
+.field input {
+  padding: 7px 10px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text); width: 100%;
+  transition: border-color 0.15s;
+}
+.field input:focus { outline: none; border-color: var(--blue-mid); background: white; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; max-height: 300px; overflow-y: auto; margin-bottom: 10px; border: 0.5px solid var(--border); border-radius: var(--radius-sm); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table thead { position: sticky; top: 0; z-index: 2; }
+.data-table th {
+  font-size: 11px; font-weight: 500; color: var(--text2);
+  text-align: left; padding: 8px 12px;
+  border-bottom: 0.5px solid var(--border);
+  background: var(--bg2);
+}
+.data-table th.col-n { width: 38px; text-align: center; font-size: 10px; }
+.data-table th.col-del { width: 34px; }
+.data-table td { padding: 2px 4px; border-bottom: 0.5px solid var(--bg2); }
+.data-table td.col-n { text-align: center; font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; padding: 4px 0; }
+.data-table td.col-del { text-align: center; }
+.data-table tr:last-child td { border-bottom: none; }
+.cell-input {
+  width: 100%; padding: 6px 10px;
+  border: 0.5px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--text);
+  font-size: 13px; font-family: 'DM Mono', monospace;
+  transition: border-color 0.1s, background 0.1s;
+}
+.cell-input:focus { outline: none; border-color: var(--blue-mid); background: var(--blue-light); }
+.cell-input.invalid { border-color: #E57373; background: var(--red-light); }
+.del-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); font-size: 15px; padding: 4px 6px;
+  border-radius: 4px; line-height: 1; opacity: 0; transition: opacity 0.15s;
+}
+.data-table tr:hover .del-btn { opacity: 1; }
+.del-btn:hover { color: var(--red); background: var(--red-light); }
+.table-hint { font-size: 11px; color: var(--text3); margin-top: 6px; font-style: italic; }
+
+/* BUTTONS */
+.run-btn {
+  width: 100%; padding: 11px;
+  background: var(--text); color: white;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; transition: background 0.15s; margin-top: 12px;
+  letter-spacing: -0.01em;
+}
+.run-btn:hover { background: #333; }
+
+/* RESULTS LAYOUT */
+.results-layout { display: grid; grid-template-columns: 190px 1fr; gap: 14px; align-items: start; }
+.sidebar { display: flex; flex-direction: column; gap: 6px; }
+.rank-item {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 10px 12px; border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: all 0.15s; background: white;
+}
+.rank-item:hover { border-color: var(--border2); background: var(--bg); }
+.rank-item.selected { border: 1.5px solid var(--blue-mid); background: var(--blue-light); }
+.rank-item.best { border: 1.5px solid var(--green-mid); background: var(--green-light); }
+.rank-item.best.selected { border: 1.5px solid var(--blue-mid); background: var(--blue-light); }
+.rank-top { display: flex; align-items: center; gap: 6px; }
+.rank-medal { font-size: 14px; flex-shrink: 0; }
+.rank-name { font-size: 13px; font-weight: 500; flex: 1; }
+.rank-formula { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text2); margin-top: 1px; }
+.rank-r2-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.rank-r2 { font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace; }
+.rank-bar-track { flex: 1; height: 3px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
+.rank-bar-fill { height: 100%; border-radius: 99px; }
+.badge { font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 99px; display: inline-block; margin-top: 3px; letter-spacing: 0.02em; }
+.badge-best { background: #9FE1CB; color: #085041; }
+.badge-weak { background: #F7C1C1; color: #791F1F; }
+.badge-warn { background: #FAC775; color: #633806; }
+
+.chart-panel { display: flex; flex-direction: column; }
+.chart-wrap { width: 100%; height: 240px; }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.metric { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; text-align: center; border: 0.5px solid var(--border); }
+.metric-label { font-size: 10px; color: var(--text2); margin-bottom: 4px; line-height: 1.3; }
+.metric-value { font-size: 18px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.metric-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+.equation-box {
+  background: var(--bg); border-left: 2px solid var(--blue-mid);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px; margin-top: 12px;
+  font-family: 'DM Mono', monospace; font-size: 13px;
+}
+.equation-label { font-size: 10px; color: var(--text2); margin-bottom: 3px; font-family: 'DM Sans', sans-serif; }
+
+.r2-bar-wrap { margin-top: 10px; }
+.r2-track { height: 5px; background: var(--bg2); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.r2-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+.interpretation {
+  margin-top: 10px; padding: 10px 14px;
+  border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 12px; color: var(--text2); line-height: 1.7;
+}
+.interpretation strong { color: var(--text); font-weight: 500; }
+.interpretation.warn { border-color: #FAC775; background: var(--yellow-light); }
+.interpretation.danger { border-color: #F7C1C1; background: var(--red-light); }
+
+.legend { display: flex; gap: 16px; margin-top: 8px; font-size: 11px; color: var(--text2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; display: inline-block; margin-right: 4px; }
+.na-note { font-size: 10px; color: var(--text3); margin-top: 4px; font-style: italic; }
+.error-msg { color: var(--red); font-size: 13px; margin-top: 8px; }
+
+/* SAVE */
+.save-section { border-top: 0.5px solid var(--border); margin-top: 18px; padding-top: 16px; }
+.save-bar { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.save-name-input {
+  flex: 1; min-width: 160px; padding: 7px 10px; font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text);
+}
+.save-name-input:focus { outline: none; border-color: var(--blue-mid); }
+.save-btn {
+  padding: 7px 14px; font-size: 12px; font-family: 'DM Sans', sans-serif;
+  border-radius: var(--radius-sm); border: none; cursor: pointer;
+  font-weight: 500; transition: all 0.15s; white-space: nowrap;
+}
+.save-btn.session { background: var(--blue-light); color: var(--blue); }
+.save-btn.session:hover { background: #C8DFF7; }
+.save-btn.browser { background: var(--green-light); color: var(--green); }
+.save-btn.browser:hover { background: #B8EBD8; }
+.save-toast { font-size: 12px; color: var(--green); margin-top: 8px; display: none; font-weight: 500; }
+
+/* SAVED PAGE */
+.saved-list { display: flex; flex-direction: column; gap: 10px; }
+.saved-item { background: white; border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.saved-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--bg2); border-bottom: 0.5px solid var(--border); }
+.saved-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; letter-spacing: 0.03em; }
+.saved-tag.session { background: #C8DFF7; color: #0C447C; }
+.saved-tag.browser { background: #B8EBD8; color: #085041; }
+.saved-name { font-size: 14px; font-weight: 500; flex: 1; }
+.saved-meta { font-size: 11px; color: var(--text3); }
+.saved-body { padding: 14px 16px; display: grid; grid-template-columns: 1fr 180px; gap: 14px; }
+.saved-eq { font-family: 'DM Mono', monospace; font-size: 12px; margin-bottom: 6px; }
+.saved-metrics { display: flex; gap: 14px; font-size: 11px; color: var(--text2); flex-wrap: wrap; }
+.saved-metrics strong { color: var(--text); font-family: 'DM Mono', monospace; }
+.saved-actions { display: flex; gap: 6px; margin-top: 10px; }
+.saved-act-btn {
+  font-size: 11px; font-family: 'DM Sans', sans-serif;
+  padding: 4px 10px; border-radius: 99px;
+  border: 0.5px solid var(--border); background: transparent;
+  cursor: pointer; color: var(--text2); transition: background 0.15s;
+}
+.saved-act-btn:hover { background: var(--bg); }
+.saved-act-btn.danger:hover { background: var(--red-light); color: var(--red); border-color: #F7C1C1; }
+.saved-chart-wrap { width: 100%; height: 140px; }
+.empty-state { text-align: center; padding: 3rem; color: var(--text3); font-size: 13px; line-height: 1.8; }
+.empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+/* TUTORIAL */
+.tut-intro { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 20px; }
+.tutorial-card { background: white; border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; box-shadow: var(--shadow); }
+.tutorial-header { padding: 16px 20px; display: flex; align-items: flex-start; gap: 14px; }
+.tutorial-icon { width: 42px; height: 42px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.tutorial-title { font-size: 15px; font-weight: 500; }
+.tutorial-model { font-size: 11px; font-family: 'DM Mono', monospace; margin-top: 2px; }
+.tutorial-desc { font-size: 12px; color: var(--text2); line-height: 1.6; margin-top: 5px; }
+.toggle-btn {
+  width: 100%; padding: 9px; background: var(--bg2); border: none;
+  border-top: 0.5px solid var(--border); cursor: pointer; font-size: 12px;
+  font-family: 'DM Sans', sans-serif; color: var(--text2);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 0.15s;
+}
+.toggle-btn:hover { background: var(--bg3); }
+.tutorial-body { padding: 0 20px 16px; border-top: 0.5px solid var(--border); }
+.tutorial-body-inner { display: none; padding-top: 14px; }
+.tutorial-body-inner.open { display: block; }
+.physics-box {
+  border-left: 2px solid var(--blue-mid); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px; margin-bottom: 12px;
+  font-size: 12px; line-height: 1.7;
+  background: var(--blue-light); color: #0C447C;
+}
+.physics-box strong { font-weight: 500; }
+.data-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.data-col { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; border: 0.5px solid var(--border); }
+.data-col-label { font-size: 10px; color: var(--text3); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+.data-col-values { font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.9; }
+.use-btn {
+  width: 100%; padding: 9px; background: var(--green); color: white;
+  border: none; border-radius: var(--radius-sm); font-size: 13px;
+  font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.15s;
+}
+.use-btn:hover { background: #085041; }
+
+@media (max-width: 600px) {
+  .results-layout { grid-template-columns: 1fr; }
+  .var-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+  .saved-body { grid-template-columns: 1fr; }
+  .saved-chart-wrap { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-logo">Tirolesa <span>·</span> Análise de Movimento</div>
+  <nav class="header-nav">
+    <button class="hbtn active" onclick="goTo('page-main', this)">Analisar</button>
+    <button class="hbtn" onclick="goTo('page-saved', this)" id="savedNavBtn">Salvos</button>
+    <button class="hbtn" onclick="goTo('page-tutorial', this)">Tutorial</button>
+  </nav>
+</header>
+
+<div class="container">
+
+<!-- PAGE: MAIN -->
+<div class="page active" id="page-main">
+
+  <div class="card">
+    <div class="section-label">Variáveis</div>
+    <div class="var-grid">
+      <div>
+        <div class="var-group-label">Eixo X — variável independente</div>
+        <div class="var-row">
+          <div class="field"><label>Nome</label><input id="xName" value="Tempo" placeholder="ex: Tempo"></div>
+          <div class="field"><label>Unidade</label><input id="xUnit" value="s" placeholder="ex: s"></div>
+        </div>
+      </div>
+      <div>
+        <div class="var-group-label">Eixo Y — variável dependente</div>
+        <div class="var-row">
+          <div class="field"><label>Nome</label><input id="yName" value="Posição" placeholder="ex: Posição"></div>
+          <div class="field"><label>Unidade</label><input id="yUnit" value="m" placeholder="ex: m"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Dados experimentais</div>
+    <div class="table-wrap">
+      <table class="data-table" id="dataTable">
+        <thead><tr>
+          <th class="col-n">#</th>
+          <th id="thX">Tempo (s)</th>
+          <th id="thY">Posição (m)</th>
+          <th class="col-del"></th>
+        </tr></thead>
+        <tbody id="dataBody"></tbody>
+      </table>
+    </div>
+    <div class="table-hint">↵ Enter avança para a próxima célula e cria nova linha · Cole dados de uma planilha diretamente</div>
+    <div id="dataError" class="error-msg" style="display:none;"></div>
+    <button class="run-btn" onclick="runAll()">Analisar dados →</button>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none;">
+    <div class="section-label" style="margin-bottom:14px;">Resultados</div>
+    <div class="results-layout">
+      <div class="sidebar">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;">Selecione o modelo</div>
+        <div id="rankingList"></div>
+        <div class="na-note" id="naNote"></div>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#185FA5;border-radius:50%;"></span>Dados experimentais</span>
+          <span><span class="legend-dot" style="background:#D85A30;"></span>Curva ajustada</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric"><div class="metric-label">R²<br>qualidade</div><div class="metric-value" id="r2Val">—</div><div class="metric-sub" id="r2Qual">—</div></div>
+          <div class="metric"><div class="metric-label">RMSE<br>erro médio</div><div class="metric-value" id="rmseVal">—</div><div class="metric-sub" id="rmseUnit">—</div></div>
+          <div class="metric"><div class="metric-label">N<br>pontos</div><div class="metric-value" id="nVal">—</div><div class="metric-sub">experimentais</div></div>
+        </div>
+        <div class="r2-bar-wrap">
+          <div style="font-size:11px;color:var(--text2);">Qualidade do ajuste (R²)</div>
+          <div class="r2-track"><div class="r2-fill" id="r2Bar" style="width:0%"></div></div>
+        </div>
+        <div class="equation-box"><div class="equation-label">Equação encontrada</div><span id="eqDisplay">—</span></div>
+        <div class="interpretation" id="interpBox">—</div>
+      </div>
+    </div>
+    <div class="save-section">
+      <div class="section-label">Salvar este resultado</div>
+      <div class="save-bar">
+        <input class="save-name-input" id="saveName" placeholder="Nome da análise (ex: Tentativa 1 — descida)">
+        <button class="save-btn session" onclick="saveResult('session')">💾 Salvar na sessão</button>
+        <button class="save-btn browser" onclick="saveResult('browser')">🗄️ Salvar no navegador</button>
+      </div>
+      <div class="save-toast" id="saveToast">✓ Resultado salvo!</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: SAVED -->
+<div class="page" id="page-saved">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <div style="font-size:18px;font-weight:500;">Resultados salvos</div>
+    <button class="saved-act-btn danger" onclick="clearAll()">Limpar tudo</button>
+  </div>
+  <div id="savedList" class="saved-list"></div>
+</div>
+
+<!-- PAGE: TUTORIAL -->
+<div class="page" id="page-tutorial">
+  <div style="font-size:18px;font-weight:500;margin-bottom:10px;">Tutorial</div>
+  <p class="tut-intro">Cada experimento de tirolesa pode produzir diferentes padrões de movimento dependendo do que está sendo medido. Veja três situações típicas, o que cada uma significa fisicamente e qual modelo matemático melhor as descreve.</p>
+
+  <div class="tutorial-card">
+    <div class="tutorial-header">
+      <div class="tutorial-icon" style="background:#E1F5EE;">🏃</div>
+      <div>
+        <div class="tutorial-title">Movimento com aceleração constante</div>
+        <div class="tutorial-model" style="color:#0F6E56;">Modelo quadrático · y = a·x² + b·x + c</div>
+        <div class="tutorial-desc">O objeto parte do repouso e ganha velocidade de forma constante ao longo do tempo. A posição cresce de forma quadrática.</div>
+      </div>
+    </div>
+    <button class="toggle-btn" onclick="toggleExample(this,'ex1')"><span>Ver dados e gráfico</span><span>▾</span></button>
+    <div class="tutorial-body"><div class="tutorial-body-inner" id="ex1">
+      <div class="physics-box"><strong>O que o coeficiente "a" significa?</strong><br>Na equação y = a·x², o valor de <strong>a</strong> corresponde a <strong>metade da aceleração</strong>. Se a = 4,9 m/s², a aceleração real é ≈ 9,8 m/s² — a aceleração da gravidade.</div>
+      <div class="data-preview">
+        <div class="data-col"><div class="data-col-label">Tempo (s)</div><div class="data-col-values">0 · 0,2 · 0,4 · 0,6 · 0,8 · 1,0<br>1,2 · 1,4 · 1,6 · 1,8 · 2,0</div></div>
+        <div class="data-col"><div class="data-col-label">Posição (m)</div><div class="data-col-values">0 · 0,2 · 0,8 · 1,8 · 3,1 · 4,9<br>7,1 · 9,6 · 12,5 · 15,9 · 19,6</div></div>
+      </div>
+      <div style="position:relative;width:100%;height:180px;margin-bottom:12px;"><canvas id="chart-ex1"></canvas></div>
+      <button class="use-btn" onclick="useExample([0,0.2,0.4,0.6,0.8,1.0,1.2,1.4,1.6,1.8,2.0],[0,0.2,0.8,1.8,3.1,4.9,7.1,9.6,12.5,15.9,19.6],'Tempo','s','Posição','m')">Usar estes dados na ferramenta →</button>
+    </div></div>
+  </div>
+
+  <div class="tutorial-card">
+    <div class="tutorial-header">
+      <div class="tutorial-icon" style="background:#E6F1FB;">➡️</div>
+      <div>
+        <div class="tutorial-title">Movimento com velocidade constante</div>
+        <div class="tutorial-model" style="color:#185FA5;">Modelo linear · y = a·x + b</div>
+        <div class="tutorial-desc">O objeto se move com velocidade constante, sem aceleração. A posição aumenta de forma proporcional ao tempo.</div>
+      </div>
+    </div>
+    <button class="toggle-btn" onclick="toggleExample(this,'ex2')"><span>Ver dados e gráfico</span><span>▾</span></button>
+    <div class="tutorial-body"><div class="tutorial-body-inner" id="ex2">
+      <div class="physics-box" style="background:#E6F1FB;border-color:#378ADD;color:#0C447C;"><strong>O que o coeficiente "a" significa?</strong><br>Na equação y = a·x + b, <strong>a</strong> é a velocidade do objeto. <strong>b</strong> é a posição inicial.</div>
+      <div class="data-preview">
+        <div class="data-col"><div class="data-col-label">Tempo (s)</div><div class="data-col-values">0 · 0,5 · 1,0 · 1,5 · 2,0<br>2,5 · 3,0 · 3,5 · 4,0</div></div>
+        <div class="data-col"><div class="data-col-label">Posição (m)</div><div class="data-col-values">0 · 1,5 · 3,1 · 4,6 · 5,9<br>7,5 · 9,1 · 10,4 · 12,0</div></div>
+      </div>
+      <div style="position:relative;width:100%;height:180px;margin-bottom:12px;"><canvas id="chart-ex2"></canvas></div>
+      <button class="use-btn" onclick="useExample([0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0],[0,1.5,3.1,4.6,5.9,7.5,9.1,10.4,12.0],'Tempo','s','Posição','m')">Usar estes dados na ferramenta →</button>
+    </div></div>
+  </div>
+
+  <div class="tutorial-card">
+    <div class="tutorial-header">
+      <div class="tutorial-icon" style="background:#FAEEDA;">🛑</div>
+      <div>
+        <div class="tutorial-title">Movimento com desaceleração (atrito)</div>
+        <div class="tutorial-model" style="color:#854F0B;">Modelo exponencial · y = a·eᵇˣ</div>
+        <div class="tutorial-desc">O objeto perde velocidade gradualmente devido ao atrito. A velocidade decai de forma exponencial com o tempo.</div>
+      </div>
+    </div>
+    <button class="toggle-btn" onclick="toggleExample(this,'ex3')"><span>Ver dados e gráfico</span><span>▾</span></button>
+    <div class="tutorial-body"><div class="tutorial-body-inner" id="ex3">
+      <div class="physics-box" style="background:#FAEEDA;border-color:#EF9F27;color:#633806;"><strong>O que o coeficiente "b" significa?</strong><br>Quando b é negativo, o movimento está <strong>desacelerando</strong>. O valor de <strong>a</strong> é a velocidade inicial e <strong>|b|</strong> indica a rapidez da desaceleração.</div>
+      <div class="data-preview">
+        <div class="data-col"><div class="data-col-label">Tempo (s)</div><div class="data-col-values">0 · 0,5 · 1,0 · 1,5 · 2,0<br>2,5 · 3,0 · 3,5 · 4,0</div></div>
+        <div class="data-col"><div class="data-col-label">Velocidade (m/s)</div><div class="data-col-values">15,0 · 12,1 · 9,8 · 7,9 · 6,3<br>5,1 · 4,1 · 3,3 · 2,7</div></div>
+      </div>
+      <div style="position:relative;width:100%;height:180px;margin-bottom:12px;"><canvas id="chart-ex3"></canvas></div>
+      <button class="use-btn" onclick="useExample([0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0],[15.0,12.1,9.8,7.9,6.3,5.1,4.1,3.3,2.7],'Tempo','s','Velocidade','m/s')">Usar estes dados na ferramenta →</button>
+    </div></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── STATE ─────────────────────────────────────────────
+let chartInstance = null;
+let allResults = {};
+let currentData = null;
+let currentSelectedModel = null;
+const tutorialCharts = {};
+const savedCharts = {};
+const BROWSER_KEY = 'zipline_browser_v1';
+let sessionSaves = [];
+
+// ── NAV ──────────────────────────────────────────────
+function goTo(pageId, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.querySelectorAll('.hbtn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (pageId === 'page-tutorial') renderTutorialCharts();
+  if (pageId === 'page-saved') renderSavedPage();
+}
+
+// ── STORAGE ───────────────────────────────────────────
+function loadBrowserSaves() { try { return JSON.parse(localStorage.getItem(BROWSER_KEY)||'[]'); } catch { return []; } }
+function saveBrowserSaves(arr) { try { localStorage.setItem(BROWSER_KEY, JSON.stringify(arr)); } catch(e) {} }
+function getAllSaves() { return [...sessionSaves, ...loadBrowserSaves()]; }
+
+function saveResult(type) {
+  if (!currentData || !currentSelectedModel) return;
+  const name = document.getElementById('saveName').value.trim() || `Análise ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+  const res = allResults[currentSelectedModel];
+  const xn=gv('xName')||'x', xu=gv('xUnit'), yn=gv('yName')||'y', yu=gv('yUnit');
+  const entry = { id:Date.now(), name, type, model:currentSelectedModel, modelName:modelMeta[currentSelectedModel].name, equation:res.label, r2:res.r2, rmse:res.rmse, n:currentData.xs.length, xs:[...currentData.xs], ys:[...currentData.ys], xName:xn, xUnit:xu, yName:yn, yUnit:yu, savedAt:new Date().toLocaleString('pt-BR') };
+  if (type === 'session') { sessionSaves.unshift(entry); }
+  else { const arr = loadBrowserSaves(); arr.unshift(entry); saveBrowserSaves(arr); }
+  const toast = document.getElementById('saveToast'); toast.style.display='block'; setTimeout(()=>toast.style.display='none', 2500);
+  updateSavedNavBtn();
+}
+
+function deleteSave(id) { sessionSaves=sessionSaves.filter(s=>s.id!==id); saveBrowserSaves(loadBrowserSaves().filter(s=>s.id!==id)); renderSavedPage(); updateSavedNavBtn(); }
+function clearAll() { if(!confirm('Apagar todos os resultados salvos?')) return; sessionSaves=[]; saveBrowserSaves([]); renderSavedPage(); updateSavedNavBtn(); }
+function loadIntoMain(id) {
+  const entry = getAllSaves().find(s=>s.id===id); if(!entry) return;
+  document.getElementById('xName').value=entry.xName; document.getElementById('xUnit').value=entry.xUnit;
+  document.getElementById('yName').value=entry.yName; document.getElementById('yUnit').value=entry.yUnit;
+  updateTableHeaders(); initTable(entry.xs.map((x,i)=>[x,entry.ys[i]]));
+  goTo('page-main', document.querySelector('.hbtn')); runAll();
+  setTimeout(()=>document.getElementById('resultsCard').scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+function updateSavedNavBtn() {
+  const n=getAllSaves().length;
+  document.getElementById('savedNavBtn').textContent = n>0 ? `Salvos (${n})` : 'Salvos';
+}
+
+function renderSavedPage() {
+  const all = getAllSaves(); const container = document.getElementById('savedList');
+  Object.keys(savedCharts).forEach(k=>{if(savedCharts[k])savedCharts[k].destroy();delete savedCharts[k];});
+  container.innerHTML = '';
+  if (all.length === 0) { container.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div>Nenhum resultado salvo ainda.<br>Analise seus dados e clique em "Salvar" para guardar aqui.</div>'; return; }
+  all.forEach(entry => {
+    const q=r2Quality(entry.r2), qColor=r2Color(entry.r2), chartId=`sc-${entry.id}`;
+    const div=document.createElement('div'); div.className='saved-item';
+    div.innerHTML=`<div class="saved-header"><span class="saved-tag ${entry.type}">${entry.type==='session'?'Sessão':'Navegador'}</span><span class="saved-name">${entry.name}</span><span class="saved-meta">${entry.savedAt}</span></div><div class="saved-body"><div><div class="saved-eq">${entry.equation}</div><div class="saved-metrics"><span>R² <strong style="color:${qColor};">${entry.r2.toFixed(4)}</strong></span><span>RMSE <strong>${entry.rmse.toFixed(3)} ${entry.yUnit||''}</strong></span><span>N <strong>${entry.n}</strong></span></div><div style="margin-top:6px;font-size:11px;color:var(--text2);">Modelo: <strong>${entry.modelName}</strong> · ${entry.xName}${entry.xUnit?' ('+entry.xUnit+')':''} × ${entry.yName}${entry.yUnit?' ('+entry.yUnit+')':''}</div><div style="margin-top:4px;font-size:11px;color:${qColor};font-weight:500;">${q.label}</div><div class="saved-actions"><button class="saved-act-btn" onclick="loadIntoMain(${entry.id})">Carregar dados</button><button class="saved-act-btn danger" onclick="deleteSave(${entry.id})">Remover</button></div></div><div><div class="saved-chart-wrap"><canvas id="${chartId}"></canvas></div></div></div>`;
+    container.appendChild(div);
+    setTimeout(()=>{
+      const canvas=document.getElementById(chartId); if(!canvas) return;
+      const xMin=Math.min(...entry.xs), xMax=Math.max(...entry.xs);
+      let fn=null; try{ fn=({linear:linearFit,quadratic:quadFit,power:powerFit,exponential:expFit})[entry.model](entry.xs,entry.ys).fn; }catch{}
+      const cx=fn?Array.from({length:50},(_,i)=>xMin+(xMax-xMin)*i/49):[];
+      savedCharts[chartId]=new Chart(canvas,{data:{datasets:[{type:'scatter',data:entry.xs.map((x,i)=>({x,y:entry.ys[i]})),backgroundColor:'#185FA5',pointRadius:4,pointBorderColor:'white',pointBorderWidth:1},...(fn?[{type:'line',data:cx.map((x,i)=>({x,y:fn(cx[i])})),borderColor:'#D85A30',borderWidth:1.5,pointRadius:0,tension:0.4,fill:false}]:[])]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{grid:{display:false},ticks:{display:false}},y:{grid:{display:false},ticks:{display:false}}},animation:{duration:0}}});
+    },60);
+  });
+}
+
+// ── TUTORIAL ─────────────────────────────────────────
+function toggleExample(btn, id) {
+  const body=document.getElementById(id), isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  btn.querySelector('span:last-child').textContent=isOpen?'▾':'▴';
+  btn.querySelector('span:first-child').textContent=isOpen?'Ver dados e gráfico':'Ocultar';
+  if (!isOpen) setTimeout(renderTutorialCharts,60);
+}
+
+function renderTutorialCharts() {
+  const cfgs=[
+    {id:'chart-ex1',xs:[0,0.2,0.4,0.6,0.8,1.0,1.2,1.4,1.6,1.8,2.0],ys:[0,0.2,0.8,1.8,3.1,4.9,7.1,9.6,12.5,15.9,19.6],color:'#1D9E75',xl:'Tempo (s)',yl:'Posição (m)'},
+    {id:'chart-ex2',xs:[0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0],ys:[0,1.5,3.1,4.6,5.9,7.5,9.1,10.4,12.0],color:'#378ADD',xl:'Tempo (s)',yl:'Posição (m)'},
+    {id:'chart-ex3',xs:[0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0],ys:[15.0,12.1,9.8,7.9,6.3,5.1,4.1,3.3,2.7],color:'#EF9F27',xl:'Tempo (s)',yl:'Velocidade (m/s)'}
+  ];
+  cfgs.forEach(cfg=>{
+    const canvas=document.getElementById(cfg.id); if(!canvas) return;
+    if(tutorialCharts[cfg.id]) tutorialCharts[cfg.id].destroy();
+    tutorialCharts[cfg.id]=new Chart(canvas,{type:'scatter',data:{datasets:[{data:cfg.xs.map((x,i)=>({x,y:cfg.ys[i]})),backgroundColor:cfg.color,pointRadius:5,pointBorderColor:'white',pointBorderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`(${ctx.parsed.x.toFixed(2)}, ${ctx.parsed.y.toFixed(2)})`}}},scales:{x:{title:{display:true,text:cfg.xl,color:'#888780',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#888780',font:{size:11}}},y:{title:{display:true,text:cfg.yl,color:'#888780',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#888780',font:{size:11}}}}}});
+  });
+}
+
+function useExample(xs,ys,xn,xu,yn,yu) {
+  document.getElementById('xName').value=xn; document.getElementById('xUnit').value=xu;
+  document.getElementById('yName').value=yn; document.getElementById('yUnit').value=yu;
+  updateTableHeaders(); initTable(xs.map((x,i)=>[x,ys[i]]));
+  goTo('page-main', document.querySelectorAll('.hbtn')[0]); runAll();
+  setTimeout(()=>document.getElementById('resultsCard').scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+
+// ── TABLE ─────────────────────────────────────────────
+let rowCount = 0;
+function makeRow(xVal='', yVal='') {
+  rowCount++;
+  const tr=document.createElement('tr'); tr.dataset.rid=rowCount;
+  const tdN=document.createElement('td'); tdN.className='col-n'; tdN.textContent=rowCount;
+  const makeCell=(val,col)=>{ const td=document.createElement('td'); const inp=document.createElement('input'); inp.type='text'; inp.className='cell-input'; inp.value=val; inp.placeholder='0.0'; inp.addEventListener('keydown',e=>handleKeyNav(e,tr,col)); inp.addEventListener('paste',e=>handlePaste(e,tr,col)); inp.addEventListener('input',()=>validateCell(inp)); td.appendChild(inp); return td; };
+  const tdDel=document.createElement('td'); tdDel.className='col-del'; const btn=document.createElement('button'); btn.className='del-btn'; btn.textContent='×'; btn.title='Remover'; btn.onclick=()=>{ if(document.querySelectorAll('#dataBody tr').length>1){ tr.remove(); renumberRows(); } }; tdDel.appendChild(btn);
+  tr.appendChild(tdN); tr.appendChild(makeCell(xVal,'x')); tr.appendChild(makeCell(yVal,'y')); tr.appendChild(tdDel);
+  return tr;
+}
+function renumberRows(){ document.querySelectorAll('#dataBody tr').forEach((tr,i)=>tr.querySelector('.col-n').textContent=i+1); }
+function addRow(xVal='',yVal='',focus=true){ const tbody=document.getElementById('dataBody'); const tr=makeRow(xVal,yVal); tbody.appendChild(tr); if(focus){ tr.querySelectorAll('.cell-input')[0].focus(); document.querySelector('.table-wrap').scrollTop=9999; } return tr; }
+function validateCell(inp){ const v=inp.value.trim().replace(',','.'); inp.classList.toggle('invalid',v!==''&&isNaN(parseFloat(v))); }
+function handleKeyNav(e,tr,col){
+  const rows=[...document.getElementById('dataBody').querySelectorAll('tr')]; const idx=rows.indexOf(tr); const inputs=tr.querySelectorAll('.cell-input'); const isX=col==='x';
+  if(e.key==='Enter'){ e.preventDefault(); if(isX)inputs[1].focus(); else if(idx===rows.length-1)addRow('','',true); else rows[idx+1].querySelectorAll('.cell-input')[0].focus(); }
+  else if(e.key==='Tab'&&!e.shiftKey&&col==='y'){ e.preventDefault(); if(idx===rows.length-1)addRow('','',true); else rows[idx+1].querySelectorAll('.cell-input')[0].focus(); }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); if(idx<rows.length-1)rows[idx+1].querySelectorAll('.cell-input')[isX?0:1].focus(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); if(idx>0)rows[idx-1].querySelectorAll('.cell-input')[isX?0:1].focus(); }
+  else if(e.key==='Backspace'&&inp.value===''&&document.querySelectorAll('#dataBody tr').length>1){ const other=inputs[isX?1:0]; if(other.value===''){ e.preventDefault(); const pi=idx-1; tr.remove(); renumberRows(); if(pi>=0){const nr=[...document.getElementById('dataBody').querySelectorAll('tr')]; nr[pi].querySelectorAll('.cell-input')[1].focus();} } }
+}
+function handlePaste(e,tr,col){
+  const text=(e.clipboardData||window.clipboardData).getData('text'); const lines=text.trim().split(/\r?\n/); const isMultiCol=lines.some(l=>l.includes('\t'));
+  if(!isMultiCol&&lines.length===1)return; e.preventDefault();
+  const rows=[...document.getElementById('dataBody').querySelectorAll('tr')]; const si=rows.indexOf(tr);
+  lines.forEach((line,i)=>{ const parts=line.split('\t').map(s=>s.trim().replace(',','.')); const xv=isMultiCol?(parts[0]||''):(col==='x'?parts[0]:''); const yv=isMultiCol?(parts[1]||''):(col==='y'?parts[0]:''); const ti=si+i; if(ti<rows.length){const ins=rows[ti].querySelectorAll('.cell-input');if(isMultiCol||col==='x')ins[0].value=xv;if(isMultiCol||col==='y')ins[1].value=yv;ins.forEach(validateCell);}else addRow(xv,yv,false); });
+  document.querySelector('.table-wrap').scrollTop=9999;
+}
+function initTable(pairs){ document.getElementById('dataBody').innerHTML=''; rowCount=0; if(pairs&&pairs.length>0)pairs.forEach(([x,y])=>addRow(x,y,false)); else addRow('','',false); }
+function getTableData(){ const rows=[...document.querySelectorAll('#dataBody tr')],xs=[],ys=[]; rows.forEach(tr=>{const ins=tr.querySelectorAll('.cell-input');const xv=ins[0].value.trim().replace(',','.');const yv=ins[1].value.trim().replace(',','.');if(xv!==''&&yv!=''){xs.push(parseFloat(xv));ys.push(parseFloat(yv));}}); return {xs,ys}; }
+function updateTableHeaders(){ const xn=gv('xName')||'x',xu=gv('xUnit'),yn=gv('yName')||'y',yu=gv('yUnit'); document.getElementById('thX').textContent=`${xn}${xu?' ('+xu+')':''}`; document.getElementById('thY').textContent=`${yn}${yu?' ('+yu+')':''}`; }
+['xName','xUnit','yName','yUnit'].forEach(id=>document.getElementById(id).addEventListener('input',updateTableHeaders));
+function gv(id){ return document.getElementById(id).value.trim(); }
+
+// ── MODEL META ────────────────────────────────────────
+const modelMeta = {
+  linear:      {name:'Linear',      formula:'y = a·x + b',        desc:'Vel. constante'},
+  quadratic:   {name:'Quadrática',  formula:'y = a·x² + b·x + c', desc:'Acel. constante'},
+  power:       {name:'Potência',    formula:'y = a·xᵇ',           desc:'Lei de potência'},
+  exponential: {name:'Exponencial', formula:'y = a·eᵇˣ',          desc:'Exp./decaimento'}
+};
+
+// ── MATH ─────────────────────────────────────────────
+function parseData(){ const {xs,ys}=getTableData(); if(xs.some(isNaN)||ys.some(isNaN))throw new Error('Valores inválidos na tabela.'); if(xs.length<3)throw new Error('Insira pelo menos 3 pares de dados.'); return {xs,ys}; }
+function linearFit(xs,ys){ const n=xs.length,sx=xs.reduce((a,b)=>a+b,0),sy=ys.reduce((a,b)=>a+b,0),sxy=xs.reduce((a,xi,i)=>a+xi*ys[i],0),sx2=xs.reduce((a,xi)=>a+xi*xi,0),a=(n*sxy-sx*sy)/(n*sx2-sx*sx),b=(sy-a*sx)/n; return {a,b,fn:x=>a*x+b,label:`y = ${fmt(a)}·x + ${fmt(b)}`}; }
+function quadFit(xs,ys){ const n=xs.length,s0=n,s1=xs.reduce((a,b)=>a+b,0),s2=xs.reduce((a,b)=>a+b*b,0),s3=xs.reduce((a,b)=>a+b*b*b,0),s4=xs.reduce((a,b)=>a+b*b*b*b,0),t0=ys.reduce((a,b)=>a+b,0),t1=xs.reduce((a,xi,i)=>a+xi*ys[i],0),t2=xs.reduce((a,xi,i)=>a+xi*xi*ys[i],0); const [c,bv,a]=gaussSolve([[s0,s1,s2],[s1,s2,s3],[s2,s3,s4]],[t0,t1,t2]); return {a,b:bv,c,fn:x=>a*x*x+bv*x+c,label:`y = ${fmt(a)}·x² + ${fmt(bv)}·x + ${fmt(c)}`}; }
+function gaussSolve(A,b){ const n=b.length,M=A.map((row,i)=>[...row,b[i]]); for(let col=0;col<n;col++){let max=col;for(let r=col+1;r<n;r++)if(Math.abs(M[r][col])>Math.abs(M[max][col]))max=r;[M[col],M[max]]=[M[max],M[col]];for(let r=col+1;r<n;r++){const f=M[r][col]/M[col][col];for(let c=col;c<=n;c++)M[r][c]-=f*M[col][c];}} const x=new Array(n).fill(0);for(let i=n-1;i>=0;i--){x[i]=M[i][n];for(let j=i+1;j<n;j++)x[i]-=M[i][j]*x[j];x[i]/=M[i][i];}return x; }
+function powerFit(xs,ys){ const valid=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>p.x>0&&p.y>0); if(valid.length<3)throw new Error('n/a'); const {a:lb,b:la}=linearFit(valid.map(p=>Math.log(p.x)),valid.map(p=>Math.log(p.y))); const a=Math.exp(la),b=lb; return {a,b,fn:x=>a*Math.pow(Math.max(x,1e-9),b),label:`y = ${fmt(a)}·x^${fmt(b)}`}; }
+function expFit(xs,ys){ const valid=xs.map((x,i)=>({x,y:ys[i]})).filter(p=>p.y>0); if(valid.length<3)throw new Error('n/a'); const {a:bv,b:la}=linearFit(valid.map(p=>p.x),valid.map(p=>Math.log(p.y))); const a=Math.exp(la); return {a,b:bv,fn:x=>a*Math.exp(bv*x),label:`y = ${fmt(a)}·e^(${fmt(bv)}·x)`}; }
+function fmt(v){ if(Math.abs(v)<0.001||Math.abs(v)>9999)return v.toExponential(3); return parseFloat(v.toFixed(4)).toString(); }
+function calcR2(ys,fn,xs){ const pred=xs.map(fn),mean=ys.reduce((a,b)=>a+b,0)/ys.length; return 1-ys.reduce((a,yi,i)=>a+Math.pow(yi-pred[i],2),0)/ys.reduce((a,yi)=>a+Math.pow(yi-mean,2),0); }
+function calcRMSE(ys,fn,xs){ return Math.sqrt(ys.reduce((a,yi,i)=>a+Math.pow(yi-fn(xs[i]),2),0)/ys.length); }
+function r2Quality(r2){ if(r2>0.99)return {label:'Excelente',level:'ok'}; if(r2>0.95)return {label:'Ótimo',level:'ok'}; if(r2>0.90)return {label:'Bom',level:'ok'}; if(r2>0.80)return {label:'Razoável',level:'warn'}; return {label:'Fraco',level:'danger'}; }
+function r2Color(r2){ return r2>0.90?'#1D9E75':r2>0.80?'#BA7517':'#A32D2D'; }
+function rankBadge(r2,isBest){ const q=r2Quality(r2); if(isBest&&q.level==='ok')return `<span class="badge badge-best">Melhor</span>`; if(q.level==='danger')return `<span class="badge badge-weak">Fraco</span>`; if(q.level==='warn')return `<span class="badge badge-warn">Razoável</span>`; if(isBest)return `<span class="badge badge-best">Melhor</span>`; return ''; }
+function interpretation(type,result,r2,xn,xu,yn,yu){ const q=r2Quality(r2),xs=xu?` ${xu}`:'',ys=yu?` ${yu}`:''; let f=''; if(type==='linear')f=`<strong>Modelo linear:</strong> Coeficiente <strong>a = ${fmt(result.a)}${ys}/${xs.trim()||'u'}</strong> é a taxa de variação constante.`; else if(type==='quadratic')f=`<strong>Modelo quadrático (MUV):</strong> Aceleração ≈ <strong>${fmt(2*result.a)}${ys}/${xs.trim()||'u'}²</strong>. Padrão típico de movimento uniformemente variado.`; else if(type==='power')f=`<strong>Modelo de potência:</strong> ${yn} ∝ ${xn}^${fmt(result.b)} — ${Math.abs(result.b)<1?'crescimento desacelerado':Math.abs(result.b)>1?'crescimento acelerado':'crescimento proporcional'}.`; else f=`<strong>Modelo exponencial:</strong> ${yn} ${result.b>0?'cresce':'decai'} exponencialmente com o ${xn.toLowerCase()}.`; let av=''; if(q.level==='ok')av=` <strong>${q.label} (R² = ${r2.toFixed(4)}).</strong>`; else if(q.level==='warn')av=` <strong>⚠ ${q.label} — considere outro modelo (R² = ${r2.toFixed(4)}).</strong>`; else av=` <strong>✕ ${q.label} — modelo inadequado (R² = ${r2.toFixed(4)}).</strong>`; return f+av; }
+
+function runAll(){
+  document.getElementById('dataError').style.display='none';
+  let data; try{data=parseData();}catch(e){document.getElementById('dataError').textContent=e.message;document.getElementById('dataError').style.display='block';return;}
+  currentData=data; allResults={};
+  const naModels=[],fitters={linear:linearFit,quadratic:quadFit,power:powerFit,exponential:expFit};
+  for(const [key,fn] of Object.entries(fitters)){try{const res=fn(data.xs,data.ys);allResults[key]={...res,r2:calcR2(data.ys,res.fn,data.xs),rmse:calcRMSE(data.ys,res.fn,data.xs)};}catch(e){naModels.push(key);}}
+  const sorted=Object.entries(allResults).sort((a,b)=>b[1].r2-a[1].r2),bestKey=sorted[0][0];
+  document.getElementById('resultsCard').style.display='block';
+  const list=document.getElementById('rankingList'); list.innerHTML='';
+  const medals=['🥇','🥈','🥉','4️⃣'];
+  sorted.forEach(([key,res],i)=>{
+    const meta=modelMeta[key],isBest=i===0,q=r2Quality(res.r2);
+    const div=document.createElement('div'); div.className='rank-item'+(isBest&&q.level==='ok'?' best':''); div.onclick=()=>showFit(key); div.id='rank-'+key;
+    const bc=r2Color(res.r2),bp=Math.max(0,Math.min(100,res.r2*100)).toFixed(1);
+    div.innerHTML=`<div class="rank-top"><span class="rank-medal">${medals[i]||i+1}</span><span class="rank-name">${meta.name}</span></div><div class="rank-formula">${meta.formula}</div><div class="rank-r2-row"><span class="rank-r2" style="color:${bc};">${res.r2.toFixed(3)}</span><div class="rank-bar-track"><div class="rank-bar-fill" style="width:${bp}%;background:${bc};"></div></div></div>${rankBadge(res.r2,isBest)}`;
+    list.appendChild(div);
+  });
+  if(naModels.length>0)document.getElementById('naNote').textContent=`* ${naModels.map(k=>modelMeta[k].name).join(', ')}: não aplicável.`;
+  else document.getElementById('naNote').textContent='';
+  showFit(bestKey);
+  document.getElementById('resultsCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function showFit(key){
+  currentSelectedModel=key;
+  document.querySelectorAll('.rank-item').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('rank-'+key); if(el)el.classList.add('selected');
+  const res=allResults[key]; if(!res||!currentData)return;
+  const xn=gv('xName')||'x',xu=gv('xUnit'),yn=gv('yName')||'y',yu=gv('yUnit');
+  const xAxis=`${xn}${xu?' ('+xu+')':''}`,yAxis=`${yn}${yu?' ('+yu+')':''}`,q=r2Quality(res.r2);
+  document.getElementById('r2Val').textContent=res.r2.toFixed(4);
+  document.getElementById('r2Qual').textContent=q.label;
+  document.getElementById('rmseVal').textContent=res.rmse.toFixed(3);
+  document.getElementById('rmseUnit').textContent=yu||'unidade de y';
+  document.getElementById('nVal').textContent=currentData.xs.length;
+  document.getElementById('eqDisplay').textContent=res.label;
+  document.getElementById('r2Bar').style.width=Math.max(0,Math.min(100,res.r2*100)).toFixed(1)+'%';
+  document.getElementById('r2Bar').style.background=r2Color(res.r2);
+  const interpEl=document.getElementById('interpBox'); interpEl.innerHTML=interpretation(key,res,res.r2,xn,xu,yn,yu); interpEl.className='interpretation'; if(q.level==='warn')interpEl.classList.add('warn'); if(q.level==='danger')interpEl.classList.add('danger');
+  const {xs,ys}=currentData,xMin=Math.min(...xs),xMax=Math.max(...xs);
+  const curveX=Array.from({length:100},(_,i)=>xMin+(xMax-xMin)*i/99),curveY=curveX.map(res.fn);
+  if(chartInstance)chartInstance.destroy();
+  chartInstance=new Chart(document.getElementById('mainChart'),{data:{datasets:[{type:'scatter',data:xs.map((x,i)=>({x,y:ys[i]})),backgroundColor:'#185FA5',pointRadius:6,pointHoverRadius:9,pointBorderColor:'white',pointBorderWidth:1.5},{type:'line',data:curveX.map((x,i)=>({x,y:curveY[i]})),borderColor:'#D85A30',borderWidth:2.5,pointRadius:0,pointHoverRadius:5,tension:0.4,fill:false}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'white',borderColor:'#D4D1C7',borderWidth:1,titleColor:'#6B6860',bodyColor:'#1C1B18',padding:10,callbacks:{title:items=>`${xAxis}: ${parseFloat(items[0].parsed.x.toFixed(4))}`,label:ctx=>ctx.datasetIndex===0?`  ${yAxis} (medido): ${parseFloat(ctx.parsed.y.toFixed(4))}`:`  ${yAxis} (ajuste): ${parseFloat(ctx.parsed.y.toFixed(4))}`}}},scales:{x:{title:{display:true,text:xAxis,color:'#9B9890',font:{size:11,family:'DM Sans'}},grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#9B9890',font:{size:11,family:'DM Sans'}}},y:{title:{display:true,text:yAxis,color:'#9B9890',font:{size:11,family:'DM Sans'}},grid:{color:'rgba(0,0,0,0.04)'},ticks:{color:'#9B9890',font:{size:11,family:'DM Sans'}}}}}});
+  const ni=document.getElementById('saveName'); if(!ni.value)ni.placeholder=`${modelMeta[key].name} — ${xn} × ${yn}`;
+}
+
+// ── INIT ─────────────────────────────────────────────
+updateTableHeaders();
+initTable(null);
+setTimeout(()=>{ const f=document.querySelector('#dataBody .cell-input'); if(f)f.focus(); },100);
+updateSavedNavBtn();
+</script>
+</body>
+</html>
